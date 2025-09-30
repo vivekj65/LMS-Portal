@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Questions</title>
+<style>
+.container {
+    margin: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table, th, td {
+    border: 1px solid #ddd;
+}
+
+th, td {
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+.pagination {
+    display: flex;
+    justify-content: right;
+    margin-top: 10px;
+}
+
+.pagination a {
+    margin: 0 5px;
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    text-decoration: none;
+    color: #007bff;
+}
+
+.pagination a.active {
+    background-color: #007bff;
+    color: white;
+    border: 1px solid #007bff;
+}
+
+.pagination a:hover {
+    background-color: #ddd;
+}
+
+.search {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: right;
+}
+
+.search input {
+    padding: 8px;
+    width: 300px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.text-input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.submit-btn {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.submit-btn button {
+    padding: 10px 20px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h4>Quiz Questions</h4>
+    <div class="search">
+        <input type="text" id="search" placeholder="Search questions...">
+    </div>
+    <form id="quiz_form" action="<?php echo site_url('home/quiz_submit'); ?>" method="POST">
+        <input type="hidden" name="referring_url" value="<?php echo current_url(); ?>">
+        <input type="hidden" id="comp_progress" name="comp_progress" value="0">
+        <table id="quiz_questions">
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Option A</th>
+                    <th>Option B</th>
+                    <th>Option C</th>
+                    <th>Option D</th>
+                    <th>Your Answer</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+        <div class="submit-btn">
+            <button type="button" onclick="updateProgressAndSubmit()">Submit</button>
+        </div>
+    </form>
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+const questions = <?php echo json_encode($questions); ?>;
+const rowsPerPage = 100;
+let currentPage = 1;
+let searchQuery = '';
+
+function renderTable(page) {
+    const tableBody = document.querySelector('#quiz_questions tbody');
+    tableBody.innerHTML = '';
+    const start = (page - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+
+    const filteredQuestions = questions.filter(question =>
+        question.question_text.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optiona.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionb.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionc.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        question.optiond.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const paginatedItems = filteredQuestions.slice(start, end);
+
+    paginatedItems.forEach(question => {
+        if (question.comp_progress <= 0) {
+            const row = document.createElement('tr');
+            let optionsHtml = '';
+
+            // Create options conditionally based on their values
+            if (question.optiona && !question.optiona.includes('--')) {
+                optionsHtml += `<td><input type="radio" name="question_${question.id}" value="${question.optiona}" onclick="populateAnswer(this, '${question.id}')"> ${question.optiona}</td>`;
+            } else {
+                optionsHtml += '<td></td>';
+            }
+            
+            if (question.optionb && !question.optionb.includes('--')) {
+                optionsHtml += `<td><input type="radio" name="question_${question.id}" value="${question.optionb}" onclick="populateAnswer(this, '${question.id}')"> ${question.optionb}</td>`;
+            } else {
+                optionsHtml += '<td></td>';
+            }
+            
+            if (question.optionc && !question.optionc.includes('--')) {
+                optionsHtml += `<td><input type="radio" name="question_${question.id}" value="${question.optionc}" onclick="populateAnswer(this, '${question.id}')"> ${question.optionc}</td>`;
+            } else {
+                optionsHtml += '<td></td>';
+            }
+            
+            if (question.optiond && !question.optiond.includes('--')) {
+                optionsHtml += `<td><input type="radio" name="question_${question.id}" value="${question.optiond}" onclick="populateAnswer(this, '${question.id}')"> ${question.optiond}</td>`;
+            } else {
+                optionsHtml += '<td></td>';
+            }
+
+            row.innerHTML = `
+                <td>${question.question_text}</td>
+                ${optionsHtml}
+                <td><input type="text" name="your_answer_${question.id}" class="text-input" readonly></td>
+            `;
+            tableBody.appendChild(row);
+        }
+    });
+}
+
+
+function renderPagination() {
+    const pagination = document.getElementById('pagination');
+    const filteredQuestions = questions.filter(question =>
+        question.question_text.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optiona.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionb.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionc.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optiond.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    const pageCount = Math.ceil(filteredQuestions.length / rowsPerPage);
+    pagination.innerHTML = '';
+
+    for (let i = 1; i <= pageCount; i++) {
+        const pageLink = document.createElement('a');
+        pageLink.href = '#';
+        pageLink.innerText = i;
+        if (i === currentPage) {
+            pageLink.classList.add('active');
+        }
+        pageLink.addEventListener('click', (event) => {
+            event.preventDefault();
+            currentPage = i;
+            renderTable(currentPage);
+            renderPagination();
+        });
+        pagination.appendChild(pageLink);
+    }
+}
+
+function populateAnswer(radioButton, questionId) {
+    const answerInput = document.querySelector(`input[name="your_answer_${questionId}"]`);
+    answerInput.value = radioButton.value;
+}
+
+function updateProgressAndSubmit() {
+    const formData = new FormData(document.getElementById('quiz_form'));
+    let correctAnswersCount = 0;
+
+    questions.forEach(question => {
+        const userAnswerKey = `question_${question.id}`;
+        const userAnswer = formData.get(userAnswerKey) || '';
+
+        if (userAnswer === question.correct_ans) {
+            correctAnswersCount++;
+        }
+    });
+
+    const totalQuestions = questions.length;
+    const compPercentage = (correctAnswersCount / totalQuestions) * 100;
+
+    document.getElementById('comp_progress').value = compPercentage;
+
+    // Submit the form
+    document.getElementById('quiz_form').submit();
+}
+
+function initialize() {
+    renderTable(currentPage);
+    renderPagination();
+}
+
+document.getElementById('search').addEventListener('input', (event) => {
+    searchQuery = event.target.value;
+    currentPage = 1;
+    renderTable(currentPage);
+    renderPagination();
+});
+
+initialize();
+</script>
+</body>
+</html>
+

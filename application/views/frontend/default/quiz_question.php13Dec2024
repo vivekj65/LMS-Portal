@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Questions</title>
+    <style>
+        .container {
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            display: none;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .pagination {
+            display: flex;
+            justify-content: right;
+            margin-top: 10px;
+        }
+        .pagination a {
+            margin: 0 5px;
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            text-decoration: none;
+            color: #007bff;
+        }
+        .pagination a.active {
+            background-color: #007bff;
+            color: white;
+            border: 1px solid #007bff;
+        }
+        .pagination a:hover {
+            background-color: #ddd;
+        }
+        .search {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: right;
+        }
+        .search input {
+            padding: 8px;
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .text-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .submit-btn {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .submit-btn button {
+            padding: 10px 20px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        #timer {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #ff0000;
+        }
+        #fullscreen-btn {
+            margin: 20px;
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #instructions {
+            display: block; 
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="instructions">
+    <h4>Instructions</h4>
+     <p>Welcome to the quiz! Please read the instructions carefully before starting.</p>
+
+    <?php if (!empty($quiz_description)): ?>
+       <p><?= nl2br($quiz_description) ?></p>
+    <?php else: ?>
+      <ul>
+        <li>The quiz duration is 25 minutes. Please manage your time wisely.</li>
+        <li>Do not press the <strong>Esc</strong> key, as it will automatically submit your quiz.</li>
+        <li>Avoid using keyboard shortcuts like <strong>Alt + Tab</strong>, as this will also result in automatic submission.</li>
+        <li>Pay attention to the hints provided during the quiz to help you with your answers.</li>
+    </ul>
+    <?php endif; ?>
+    <p>Click the button below to start the quiz.</p>
+    <button id="fullscreen-btn">Start Quiz</button>
+  </div>
+
+    <div id="quiz-section" style="display: none;">
+        <h4>Quiz Questions</h4>
+        <div id="timer">Time Remaining: 25:00</div>
+        <div class="search">
+            <input type="text" id="search" placeholder="Search questions...">
+        </div>
+        <form id="quiz_form" action="<?php echo site_url('home/quiz_submit'); ?>" method="POST">
+            <input type="hidden" name="referring_url" value="<?php echo current_url(); ?>">
+            <input type="hidden" id="comp_progress" name="comp_progress" value="0">
+            <table id="quiz_questions">
+                <thead>
+                    <tr>
+                        <th>Question No</th>
+                        <th>Question</th>
+                        <th>Option A</th>
+                        <th>Option B</th>
+                        <th>Option C</th>
+                        <th>Option D</th>
+                       <!-- <th style="display:none;">Your Answer</th> -->
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+            <div class="submit-btn">
+                <button type="button" onclick="updateProgressAndSubmit()">Submit</button>
+            </div>
+        </form>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<script>
+const questions = <?php echo json_encode($questions); ?>;
+const isApmosysUser = <?php echo json_encode($is_apmosys_user); ?>;
+const rowsPerPage = 100;
+let currentPage = 1;
+let searchQuery = '';
+let timer;
+let timeLeft = 1500; // 25 minutes in seconds
+let isSubmitting = false;
+
+function shuffleOptions(options) {
+    for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+    }
+    return options;
+}
+
+function renderTable(page) {
+    const tableBody = document.querySelector('#quiz_questions tbody');
+    tableBody.innerHTML = '';
+    const start = (page - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+
+    const filteredQuestions = questions.filter(question =>
+        question.question_text.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optiona.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionb.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionc.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        question.optiond.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const paginatedItems = filteredQuestions.slice(start, end);
+    let questionNumber = start + 1; // Start numbering from 1 for each page
+
+    paginatedItems.forEach(question => {
+        if (question.comp_progress <= 0) {
+            const row = document.createElement('tr');
+            const options = [
+                { label: question.optiona, value: question.optiona },
+                { label: question.optionb, value: question.optionb },
+                { label: question.optionc, value: question.optionc },
+                { label: question.optiond, value: question.optiond }
+            ].filter(option => option.label && !option.label.includes('--'));
+
+            const displayOptions = isApmosysUser ? options : shuffleOptions(options);
+            let optionsHtml = displayOptions.map(option => 
+                `<td><input type="radio" name="question_${question.id}" value="${option.value}" onclick="populateAnswer(this, '${question.id}')"> ${option.label}</td>`
+            ).join('');
+
+            row.innerHTML = `
+                <td>${questionNumber}</td> <!-- Display question number -->
+                <td>${question.question_text}</td>
+                ${optionsHtml}
+                <input type="hidden" name="your_answer_${question.id}" class="text-input" readonly>
+            `;
+            tableBody.appendChild(row);
+            questionNumber++;
+        }
+    });
+
+    if (paginatedItems.length > 0) {
+        document.querySelector('#quiz_questions').style.display = 'table';
+    }
+}
+
+function renderPagination() {
+    const pagination = document.getElementById('pagination');
+    const filteredQuestions = questions.filter(question =>
+        question.question_text.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optiona.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionb.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optionc.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        question.optiond.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    const pageCount = Math.ceil(filteredQuestions.length / rowsPerPage);
+    pagination.innerHTML = '';
+
+    for (let i = 1; i <= pageCount; i++) {
+        const pageLink = document.createElement('a');
+        pageLink.href = '#';
+        pageLink.innerText = i;
+        if (i === currentPage) {
+            pageLink.classList.add('active');
+        }
+        pageLink.addEventListener('click', (event) => {
+            event.preventDefault();
+            currentPage = i;
+            renderTable(currentPage);
+            renderPagination();
+        });
+        pagination.appendChild(pageLink);
+    }
+}
+
+function populateAnswer(radioButton, questionId) {
+    const answerInput = document.querySelector(`input[name="your_answer_${questionId}"]`);
+    answerInput.value = radioButton.value;
+}
+
+function updateProgressAndSubmit() {
+    if (isSubmitting) return;
+    isSubmitting = true;
+
+    const formData = new FormData(document.getElementById('quiz_form'));
+    let correctAnswersCount = 0;
+
+    questions.forEach(question => {
+        const userAnswerKey = `question_${question.id}`;
+        const userAnswer = formData.get(userAnswerKey) || '';
+        
+        if (userAnswer === question.correct_ans) {
+            correctAnswersCount++;
+        }
+    });
+     
+    const totalQuestions = questions.length;
+    const compPercentage = (correctAnswersCount / totalQuestions) * 100;
+
+    document.getElementById('comp_progress').value = compPercentage;
+    clearInterval(timer);
+    document.getElementById('quiz_form').submit();
+}
+
+function startTimer() {
+    timer = setInterval(() => {
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            updateProgressAndSubmit();
+        } else {
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = `Time Remaining: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+    }, 1000);
+}
+
+function enterFullScreen() {
+    if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+    } else if (document.documentElement.mozRequestFullScreen) {
+        document.documentElement.mozRequestFullScreen();
+    } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen();
+    } else if (document.documentElement.msRequestFullscreen) {
+        document.documentElement.msRequestFullscreen();
+    }
+}
+
+function initialize() {
+    document.getElementById('fullscreen-btn').addEventListener('click', () => {
+        enterFullScreen();
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+            document.getElementById('instructions').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'block';
+            renderTable(currentPage);
+            renderPagination();
+            startTimer();
+            document.getElementById('fullscreen-btn').style.display = 'none';
+        } else {
+            updateProgressAndSubmit();
+        }
+    });
+
+    // Auto-submit on link clicks
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', (event) => {
+            if (document.fullscreenElement) {
+                event.preventDefault();
+                updateProgressAndSubmit();
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 100);
+            }
+        });
+    });
+
+    window.addEventListener('blur', function() {
+        if (document.fullscreenElement) {
+            updateProgressAndSubmit();
+        }
+    });
+
+     document.addEventListener('keydown', function(event) {
+        if ((event.altKey && event.key === 'ArrowLeft') || (event.altKey && event.key === 'ArrowRight')) {
+            // Prevent default browser back/forward navigation
+            event.preventDefault();
+
+            // Trigger the function to submit the quiz
+            if (document.fullscreenElement) {
+                updateProgressAndSubmit();  // Automatically submit the quiz when the user presses Alt+Left/Right
+            }
+        }
+    });
+}
+
+document.getElementById('search').addEventListener('input', (event) => {
+    searchQuery = event.target.value;
+    currentPage = 1;
+    renderTable(currentPage);
+    renderPagination();
+});
+
+initialize();
+</script>
+</body>
+</html>
+

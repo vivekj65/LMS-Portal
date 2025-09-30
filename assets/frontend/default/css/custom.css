@@ -1,0 +1,202 @@
+/* Custom styles for the landing page */
+
+/* Hero section */
+.home-banner-area {
+    position: relative;
+    overflow: hidden;
+}
+
+.home-banner-wrap {
+    animation: fadeIn 1s ease-in-out;
+}
+
+.home-banner-wrap h1 {
+    font-size: 3.5rem;
+    letter-spacing: -0.5px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.home-banner-wrap .lead {
+    font-size: 1.25rem;
+    font-weight: 400;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.home-banner-wrap .input-group {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.home-banner-wrap .form-control {
+    height: 60px;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.home-banner-wrap .btn-primary {
+    font-size: 1.1rem;
+    font-weight: 500;
+    padding: 0 2rem;
+}
+
+/* Stats section */
+.home-fact-box {
+    transform: translateY(0);
+    transition: all 0.3s ease;
+}
+
+.home-fact-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.home-fact-box .icon-box i {
+    transition: all 0.3s ease;
+}
+
+.home-fact-box:hover .icon-box i {
+    transform: scale(1.1);
+}
+
+/* Course cards */
+.course-box {
+    transform: translateY(0);
+    transition: all 0.3s ease !important;
+}
+
+.course-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.course-image {
+    overflow: hidden;
+}
+
+.course-image img {
+    transition: transform 0.5s ease;
+}
+
+.course-box:hover .course-image img {
+    transform: scale(1.05);
+}
+
+.course-details .title {
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.course-footer {
+    background-color: #f8f9fa;
+}
+
+.course-footer .btn-group .btn {
+    border-radius: 4px;
+}
+
+.course-footer .wishlist-btn.active {
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+    .home-banner-wrap h1 {
+        font-size: 2.5rem;
+    }
+    
+    .home-banner-wrap .lead {
+        font-size: 1.1rem;
+    }
+    
+    .home-banner-wrap .input-group {
+        max-width: 100%;
+    }
+}
+
+/* Wave animation */
+.wave-shape {
+    animation: wave 3s ease-in-out infinite alternate;
+}
+
+@keyframes wave {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(10px);
+    }
+}
+
+/* Course carousel */
+.course-carousel {
+    margin: 0 -15px;
+    padding: 20px 0;
+}
+
+.course-carousel .course-box-wrap {
+    padding: 0 15px;
+}
+
+.course-carousel-title {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 50px;
+}
+
+.course-carousel-title:after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 3px;
+}
+
+/* Price tag animation */
+.price-tag {
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Loading animation */
+.animated-page-loader {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.6;
+    }
+    50% {
+        opacity: 0.3;
+    }
+    100% {
+        opacity: 0.6;
+    }
+} 

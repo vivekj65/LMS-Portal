@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Trainings</title>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <!-- Font Awesome CDN -->
+   <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> -->
+    <style>
+        .pagination {
+            display: flex;
+            justify-content: flex-end; 
+            margin-top: 20px; 
+        }
+
+        .pagination span, .pagination a {
+            margin: 0 5px; 
+        }
+
+        .pagination span.current {
+            font-weight: bold; 
+        }
+
+        .actions a {
+            margin-right: 10px;
+            text-decoration: none;
+            color: #000;
+        }
+
+        .actions a:hover {
+            color: #007bff; 
+        }
+
+        .actions i {
+            font-size: 1.2em; 
+        }
+
+        .filter-form {
+            margin-bottom: 20px;
+            text-align:center;
+        }
+
+        .filter-form label {
+            margin-right: 10px;
+        }
+
+        .filter-form input[type="date"] {
+            padding: 5px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .filter-form input[type="submit"], .filter-form input[type="button"] {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .filter-form input[type="submit"] {
+            background-color: #39AFD1;
+            color: #fff;
+        }
+
+        .filter-form input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        .filter-form input[type="button"] {
+            background-color: #ccc;
+        }
+
+        .filter-form input[type="button"]:hover {
+            background-color: #999;
+        }
+        .export-icon {
+        display: inline-block;
+        padding: 10px;
+        text-decoration: none;
+        color: #007bff;
+        font-size: 1.5em;
+        transition: color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .export-icon:hover {
+        color: #0056b3;
+        background-color: #e9ecef;
+        border-radius: 50%;
+    }
+
+    .export-icon i {
+        margin: 0;
+    }
+    
+    .pagination-info {
+         margin-top: 10px;
+         text-align: left;
+         font-size: 14px;
+         color: #333;
+     }
+
+     
+     .modal-footer button {
+        background-color: #5CB85C;  
+        color: white;  
+        border: 1px solid #5CB85C;  
+        outline: none;  
+        box-shadow: none;   
+     }
+     
+     .modal-footer button:hover {
+        background-color: #4cae4c;  
+        border-color: #4cae4c;  
+        color: white;
+      } 
+
+     .modal-footer button:focus {
+       outline: none;  
+       box-shadow: none;  
+     }
+
+       .search-form {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;  
+        }
+
+        .search-form input {
+            padding: 8px;
+            font-size: 14px;
+            margin-right: 10px;
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .search-form button {
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .search-form button:hover {
+            background-color: #0056b3;
+        }
+
+       
+        .search-form .clear-btn {
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #f44336; 
+            color: white;
+            border: none;
+            border-radius: 4px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .search-form .clear-btn:hover {
+            background-color: #d32f2f;  
+            transform: scale(1.05);  
+        }
+
+        .search-form .clear-btn:focus {
+            outline: none;
+            box-shadow: 0 0 4px 2px rgba(212, 63, 58, 0.8);  
+        }
+
+        .search-form select {
+            padding: 8px 12px;       
+            font-size: 14px;        
+            width: 250px;            
+            border: 1px solid #ccc;  
+            border-radius: 4px;      
+            background-color: #fff;  
+            color: #333;             
+            appearance: none;        
+            -webkit-appearance: none;  
+            -moz-appearance: none;    
+            transition: border-color 0.3s, box-shadow 0.3s ease; 
+}
+
+        .search-form select:focus {
+          border-color: #007bff;   
+          outline: none;            
+          box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); 
+        }
+
+        .search-form select option {
+            padding: 10px; 
+        }
+
+        .search-form select::-ms-expand {
+           display: none;  
+         }
+
+        .search-form .select-wrapper {
+           position: relative;  
+        }
+
+        .search-form .select-wrapper::after {
+          content: "\f0d7";  
+          font-family: "Font Awesome 6 Free"; 
+          position: absolute;
+          right: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 16px;
+          color: #007bff;
+          pointer-events: none;  
+       }
+
+    </style>
+</head>
+<body>
+    <h4>Trainings</h4>
+     
+    <?php if ($this->session->flashdata('success_enrol')): ?>
+        <div id="successAlert" class="alert alert-success alert-dismissible fade show" role="alert">
+            <?php echo $this->session->flashdata('success_enrol'); ?>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+       <?php endif; ?>
+
+    <script>
+      $(document).ready(function () {
+       <?php if ($this->session->flashdata('success_enrol')): ?>
+            setTimeout(function () {
+                $('#successAlert').alert('close');  
+                <?php $this->session->unset_userdata('success_enrol'); ?>
+            }, 3000);
+        <?php endif; ?>
+    });
+   </script>
+   
+   <?php if ($this->session->flashdata('success_training')): ?>
+    <div class="modal fade" id="successAlert" tabindex="-1" role="dialog" aria-labelledby="successAlertLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="successAlertLabel">Success!</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <?php echo $this->session->flashdata('success_training'); ?>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" style = "background-color:#5CB85C;" data-dismiss = "modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+ <?php endif; ?>
+
+ <?php if ($this->session->flashdata('success_training')): ?>
+    <script type="text/javascript">
+        $(document).ready(function() {
+          $('#successAlert').modal('show');
+          $('#successAlert').on('hidden.bs.modal', function () {
+             <?php $this->session->unset_userdata('success_training'); ?>
+             location.reload(); 
+          });
+        });
+    </script>
+ <?php endif; ?>   
+
+    <?php 
+        
+        function truncateString_empname($string, $length = 15) {
+          if (strlen($string) > $length) {
+            return substr($string, 0, $length) . '...';
+          }
+          return $string;
+        }
+
+        function truncateString_empid($string, $length = 7) {
+            if (strlen($string) > $length) {
+                return substr($string, 0, $length) . '...';
+            }
+            return $string;
+        }
+    ?>
+    
+    <a href="<?php echo site_url('admin/training_create'); ?>">Create New Training</a>
+    <br /><br />
+    <form method="get" action="<?php echo site_url('admin/training_index'); ?>" class="filter-form">
+        <label for="start_date">Start Date:</label>
+        <input type="date" id="start_date" name="start_date" value="<?php echo htmlspecialchars($this->input->get('start_date'), ENT_QUOTES, 'UTF-8'); ?>" onchange="updateEndDate()">
+        
+        <label for="end_date">End Date:</label>
+        <input type="date" id="end_date" name="end_date" value="<?php echo htmlspecialchars($this->input->get('end_date'), ENT_QUOTES, 'UTF-8'); ?>">
+        
+        <input type="submit" value="Filter">
+        <input type="button" value="Clear" onclick="window.location.href='<?php echo site_url('admin/training_index'); ?>'">
+
+    <script>
+    function updateEndDate() {
+       
+        var startDate = document.getElementById("start_date").value;
+	var endDateField = document.getElementById("end_date");
+	if (startDate) {
+            endDateField.setAttribute("min", startDate);
+        } else {
+            endDateField.removeAttribute("min");
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        updateEndDate();
+    });
+   </script>
+      
+        <a href="<?php echo site_url('admin/training_export/csv?start_date=' . urlencode($this->input->get('start_date')) . '&end_date=' . urlencode($this->input->get('end_date'))); ?>" class="export-icon" title="Export Training Data">
+           <i class="fas fa-download"></i>
+        </a>
+    </form>
+
+     
+    <form method="get" action="<?php echo site_url('admin/training_index'); ?>" class="search-form mt-3" id="filterForm">
+    <div class="select-wrapper">
+        <select name="training_id" id="trainingSelect" onchange="handleSelectChange();">
+            <?php
+            // Set the default option if no training_id is selected
+            $training_id = isset($_GET['training_id']) ? $_GET['training_id'] : null;
+            if (!$training_id) {
+                echo '<option value="">Select a Training</option>';
+            }
+
+            // Loop through the distinct training names to populate the dropdown
+            foreach ($trainings_filter as $training) {
+                // Ensure the selected training ID is marked as selected
+                $selected = ($training['training_name'] == $training_id) ? 'selected' : '';
+                echo '<option value="' . htmlspecialchars($training['training_name'], ENT_QUOTES, 'UTF-8') . '" ' . $selected . '>' . htmlspecialchars($training['training_name'], ENT_QUOTES, 'UTF-8') . '</option>';
+            }
+            ?>
+        </select>
+    </div>
+    
+    <button type="submit" id="applyFilterButton">Apply Filter</button>
+    <a href="<?php echo site_url('admin/training_index'); ?>" id="clearFilterButton" class="clear-btn" style="display: none;">Clear</a>
+</form>
+
+
+
+<script>
+    
+    function handleSelectChange() {
+        var trainingSelect = document.getElementById('trainingSelect');
+        var applyButton = document.getElementById('applyFilterButton');
+        var clearButton = document.getElementById('clearFilterButton');
+        isFilterApplied = false;
+
+        if (trainingSelect.value) {
+            applyButton.style.display = 'inline-block'; 
+            clearButton.style.display = 'none';  
+        } else {
+            applyButton.style.display = 'inline-block'; 
+            clearButton.style.display = 'none';   
+        }
+    }
+
+   document.getElementById('filterForm').onsubmit = function(event) {
+        var applyButton = document.getElementById('applyFilterButton');
+        var clearButton = document.getElementById('clearFilterButton');
+        var trainingSelect = document.getElementById('trainingSelect');
+        
+        if (trainingSelect.value) {
+            applyButton.style.display = 'none';  
+            clearButton.style.display = 'inline-block';  
+            isFilterApplied = true;   
+        }
+
+        if (!trainingSelect.value) {
+            event.preventDefault();
+            alert("Please Select a Training.");
+        }
+    };
+
+    function checkTrainingIdInURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const trainingId = urlParams.get('training_id');  
+        
+       
+        if (trainingId) {
+            document.getElementById('applyFilterButton').style.display = 'none';
+            document.getElementById('clearFilterButton').style.display = 'inline-block';
+        }
+    }
+
+     window.onload = function() {
+        handleSelectChange();   
+        checkTrainingIdInURL();    
+    };
+</script>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.flash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#trainingsTable').DataTable({
+        dom: 'Bfrtip',
+        buttons: [
+            'copy', 'csv', 'excel', 'pdf', 'print'
+        ],
+        pageLength: 10
+    });
+});
+</script>
+
+    
+    <table id="trainingsTable" class="display">
+        <thead>
+            <tr>
+                <th>S.No</th>
+		<th>Training Name</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Duration</th>
+                <th>Trainer Name</th>
+                <th>Employee Name</th>
+                <th>Employee ID </th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+             <?php foreach ($trainings as $index => $training): ?>
+                 <?php
+                    $current_page = $this->uri->segment(3) ? $this->uri->segment(3) : 0;
+                    $limit = 10;
+                 ?>
+		<tr>
+                     <td><?php echo $index + 1 + $current_page ?> </td>     
+                     <td><?php echo htmlspecialchars($training['training_name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                     <td><?php echo htmlspecialchars(date('d-m-Y', strtotime($training['start_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                     <td><?php echo htmlspecialchars(date('d-m-Y', strtotime($training['end_date'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                     <td><?php echo htmlspecialchars($training['duration'], ENT_QUOTES, 'UTF-8'); ?></td>
+                     <td><?php echo htmlspecialchars($training['trainer_name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                     <td><?php echo htmlspecialchars(truncateString_empname($training['emp_names']), ENT_QUOTES, 'UTF-8'); ?></td>
+                     <td><?php echo htmlspecialchars(truncateString_empid($training['emp_ids']), ENT_QUOTES, 'UTF-8'); ?></td>
+
+                     <td class="actions">
+                         <a href="<?php echo site_url('admin/training_update/' . htmlspecialchars($training['id'], ENT_QUOTES, 'UTF-8')); ?>">
+                            <i class="fas fa-edit" style="color:blue;" title="Edit"></i>
+                         </a>  
+
+                         <a href="<?php echo site_url('admin/training_delete/' . htmlspecialchars($training['id'], ENT_QUOTES, 'UTF-8')); ?>" 
+                            onclick="return confirm('Are you sure you want to delete this <?php echo htmlspecialchars($training['training_name'], ENT_QUOTES, 'UTF-8'); ?> training for the user <?php echo htmlspecialchars($training['emp_name'], ENT_QUOTES, 'UTF-8'); ?> ?');">
+                         <i class="fas fa-trash-alt" style="color:red;" title="Delete"></i>
+                        </a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+     <div class="pagination-info">
+        <?php echo $pagination_info; ?>  
+    </div>
+    <div class="pagination">
+        <?php echo $pagination; ?>
+    </div>
+    <!-- <script>
+        $(document).ready(function() {
+            $('#trainingsTable').DataTable({
+                "paging": false,         
+                "searching": false,    
+                "info": false,            
+                "lengthChange": false,
+		"columnDefs": [
+                {
+                  "targets": 8,   
+                  "orderable": false 
+                }
+        ] 
+            });
+        });
+    </script> -->
+</body>
+</html>
+
+
+
+        

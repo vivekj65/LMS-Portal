@@ -1,0 +1,6 @@
+./uploads
+./vendor
+*.swp
+*.swo
+*.swm
+*.swn

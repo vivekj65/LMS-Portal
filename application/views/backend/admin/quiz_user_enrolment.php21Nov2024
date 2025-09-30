@@ -1,0 +1,163 @@
+<?php
+$this->load->database();
+$this->db->select('quizzes.id, quizzes.title');
+$this->db->from('quizzes');
+$this->db->join('questions', 'questions.quiz_id = quizzes.id', 'left');
+$this->db->group_by('quizzes.id');
+$this->db->having('COUNT(questions.id) >', 0);  
+$query = $this->db->get();
+$quizzes = $query->result_array();
+
+$this->db->select('id, CONCAT(first_name, " ", last_name) as name');
+$this->db->from('users');
+$this->db->where('role_id', 2); 
+$users_query = $this->db->get();
+$users = $users_query->result_array();
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz User Enrolment</title>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    
+    <style>
+        .selected-user {
+            display: inline-block;
+            background-color: #313A46;  
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+            margin: 2px;
+            position: relative;
+            color: white; 
+        }
+
+        .selected-user .remove-user {
+            position: absolute;
+            top: 0;
+            right: 0;
+            border: none;
+            background: transparent;
+            color: red;
+            cursor: pointer;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__rendered .select2-selection__choice {
+            background-color: #313A46; 
+            color: white;  
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__rendered .select2-selection__choice__remove {
+            color: red;  
+        }
+
+        .select2-container--default .select2-selection--multiple {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="page-title"> <i class="mdi mdi-apple-keyboard-command title_icon"></i> <?php echo get_phrase('quiz_user_enrolment'); ?></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-xl-7">
+            <div class="card">
+                <div class="card-body">
+                    <div class="col-lg-12">
+                        <form action="quiz_user_enrolment/enrol" method="post">
+                            <div class="form-group">
+                                <label for="quiz"><?php echo get_phrase('Select Quiz'); ?><span class="required">*</span></label><br />
+                                <select name="quiz_id" id="quiz" class="form-control" required>
+                                    <option value="">-- Select Quiz --</option>
+                                    <?php foreach ($quizzes as $quiz): ?>
+                                        <option value="<?php echo $quiz['id']; ?>"><?php echo $quiz['title']; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <br />
+                                <label for="users"><?php echo get_phrase('Select Users'); ?><span class="required">*</span></label><br />
+                                <select name="user_ids[]" id="users" class="form-control" multiple="multiple" required>
+                                    <?php foreach ($users as $user): ?>
+                                        <option value="<?php echo $user['id']; ?>"><?php echo $user['name']; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <br /><br />
+                                 <button type="submit" class="btn btn-primary"><?php echo get_phrase('Enroll'); ?></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        $('#users').select2({
+            placeholder: "Select Users",
+            width: '100%',
+            tags: true
+        });
+
+        const selectedUsersContainer = $('#selected-users-container');
+        
+        function updateSelectedUsers() {
+            selectedUsersContainer.empty();
+            const selectedOptions = $('#users').select2('data');
+            selectedOptions.forEach(option => {
+                const userId = option.id;
+                const userName = option.text;
+
+                const userDiv = $('<div>', {
+                    class: 'selected-user',
+                    'data-user-id': userId,
+                    html: `${userName} <button type="button" class="btn btn-sm btn-danger remove-user" data-user-id="${userId}">X</button>`
+                });
+                selectedUsersContainer.append(userDiv);
+            });
+        }
+
+        function adjustSelectBoxHeight() {
+            const $selectBox = $('#users');
+            const selectedCount = $selectBox.select2('data').length;
+            const minHeight = 40; 
+            const lineHeight = 30;
+            const padding = 10;
+            const newHeight = minHeight + (selectedCount * lineHeight) + padding;
+
+            $selectBox.next('.select2-container').find('.select2-selection').css('height', newHeight + 'px');
+        }
+
+        $('#users').on('change', function() {
+            updateSelectedUsers();
+            adjustSelectBoxHeight();
+        });
+
+        selectedUsersContainer.on('click', '.remove-user', function() {
+            const userId = $(this).data('user-id');
+            const option = $(`#users option[value="${userId}"]`);
+            option.prop('selected', false);
+            $('#users').trigger('change');
+            updateSelectedUsers();
+        });
+
+        // Initial adjustment
+        adjustSelectBoxHeight();
+    });
+    </script>
+</body>
+</html>
+
